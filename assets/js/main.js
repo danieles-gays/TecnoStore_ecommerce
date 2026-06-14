@@ -347,6 +347,9 @@
             url:         tsConfig.restUrl + 'orders',
             method:      'POST',
             contentType: 'application/json',
+	    headers: {
+                'X-WP-Nonce': tsConfig.nonce || ''
+            },
             data:        JSON.stringify(orderData),
             timeout:     8000,
             success: function () {

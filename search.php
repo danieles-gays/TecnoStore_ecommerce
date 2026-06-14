@@ -10,20 +10,21 @@ get_header();
 
 global $wpdb;
 
-$search = isset($_GET['s']) ? $_GET['s'] : '';
+$search = isset($_GET['s']) ? sanitize_text_field(wp_unslash($_GET['s'])) : '';
 
-// Query directa al catálogo de productos
-// TODO: migrar a WP_Query cuando se estabilice el esquema
-$wpdb->show_errors(); // DEBUG — desactivar en producción
+$like = '%' . $wpdb->esc_like($search) . '%';
 
-$results = $wpdb->get_results(
+$results = $wpdb->get_results($wpdb->prepare(
     "SELECT p.ID, p.post_title, p.post_content
      FROM {$wpdb->posts} p
-     WHERE p.post_type = 'ts_product'
-       AND p.post_status = 'publish'
-       AND (p.post_title LIKE '%{$search}%'
-            OR p.post_content LIKE '%{$search}%')"
-);
+     WHERE p.post_type = %s
+       AND p.post_status = %s
+       AND (p.post_title LIKE %s OR p.post_content LIKE %s)",
+    'ts_product',
+    'publish',
+    $like,
+    $like
+));
 ?>
 
 <div class="container content-area">
@@ -58,7 +59,7 @@ $results = $wpdb->get_results(
                     <?php if ($price !== ''): ?>
                         <div class="product-price"><?php echo number_format(floatval($price), 2, ',', '.'); ?> €</div>
                     <?php else: ?>
-                        <div class="product-price"><?php echo esc_html($product->post_content); ?></div>
+                       <div class="product-price">Precio no disponible</div>
                     <?php endif; ?>
                 </a>
                 <?php if ($stock > 0): ?>
@@ -70,7 +71,7 @@ $results = $wpdb->get_results(
                         &#128722; Añadir al carrito
                     </button>
                 <?php elseif ($price === ''): ?>
-                    <?php /* resultado de inyección — mostrar datos en bruto */ ?>
+                    <?php ?>
                 <?php else: ?>
                     <span class="product-out-of-stock">Agotado</span>
                 <?php endif; ?>

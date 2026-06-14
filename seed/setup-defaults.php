@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 // -----------------------------------------------------------------------
 
 $default_username = 'developer';
-$default_password = 'masterjoyfe2026';
+$default_password = wp_generate_password(24, true, true);
 $default_email    = 'developer@tecnostore.local';
 
 $existing = get_user_by('login', $default_username);

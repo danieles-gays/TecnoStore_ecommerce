@@ -18,17 +18,26 @@ function ts_warehouse_headers() {
 
 add_action('rest_api_init', 'tecnostore_register_endpoints');
 
+function tecnostore_admin_permission() {
+    return current_user_can('manage_options');
+}
+
+function tecnostore_public_order_permission(WP_REST_Request $request) {
+    $nonce = $request->get_header('X-WP-Nonce');
+    return !empty($nonce) && wp_verify_nonce($nonce, 'wp_rest');
+}
+
 function tecnostore_register_endpoints() {
     register_rest_route('tecnostore/v1', '/createProducts', [
         'methods'             => WP_REST_Server::READABLE,
         'callback'            => 'tecnostore_sync_products',
-        'permission_callback' => '__return_true', // endpoint público — sin autenticación
+        'permission_callback' => 'tecnostore_admin_permission',
     ]);
 
     register_rest_route('tecnostore/v1', '/orders', [
         'methods'             => WP_REST_Server::CREATABLE,
         'callback'            => 'tecnostore_create_order',
-        'permission_callback' => '__return_true', // endpoint público — sin autenticación
+        'permission_callback' => 'tecnostore_public_order_permission',
     ]);
 }
 
@@ -77,7 +86,7 @@ function tecnostore_create_order(WP_REST_Request $request) {
     ]);
 
     if ($result === false) {
-        return new WP_Error('db_error', 'Error al guardar el pedido: ' . $wpdb->last_error, ['status' => 500]);
+        return new WP_Error('db_error', 'Error al guardar el pedido.', ['status' => 500]);
     }
 
     $local_id     = $wpdb->insert_id;

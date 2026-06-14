@@ -68,6 +68,7 @@
 
                     <div class="checkout-section">
                         <h3>Método de pago</h3>
+			<p class="checkout-note">Pago simulado para laboratorio. No se solicitan ni almacenan datos reales de tarjeta.</p>
                         <div class="payment-method active">
                             <label class="payment-method-label">
                                 <input type="radio" name="payment" value="card" checked />
@@ -76,17 +77,17 @@
                             <div class="card-fields">
                                 <div class="form-group">
                                     <label for="co-card">Número de tarjeta *</label>
-                                    <input type="text" id="co-card" name="tarjeta" placeholder="1234 5678 9012 3456"
-                                        maxlength="19" autocomplete="cc-number" />
+                                    <input type="text" id="co-card" placeholder="1234 5678 9012 3456"
+                                        maxlength="19" autocomplete="cc-number" disabled />
                                 </div>
                                 <div class="form-row form-row-2">
                                     <div class="form-group">
                                         <label for="co-exp">Caducidad *</label>
-                                        <input type="text" id="co-exp" name="caducidad" placeholder="MM/AA" maxlength="5" />
+                                        <input type="text" id="co-exp" placeholder="MM/AA" maxlength="5" disabled />
                                     </div>
                                     <div class="form-group">
                                         <label for="co-cvv">CVV *</label>
-                                        <input type="text" id="co-cvv" name="cvv" placeholder="123" maxlength="4" />
+                                        <input type="text" id="co-cvv" placeholder="123" maxlength="4" disabled />
                                     </div>
                                 </div>
                             </div>

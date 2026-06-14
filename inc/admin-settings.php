@@ -22,17 +22,28 @@ function tecnostore_render_settings_page() {
 
     $saved = false;
     if (isset($_POST['tecnostore_save']) && check_admin_referer('tecnostore_settings_nonce')) {
-        update_option('tecnostore_warehouse_jwt', sanitize_text_field($_POST['tecnostore_warehouse_jwt'] ?? ''));
-        update_option('tecnostore_warehouse_url', esc_url_raw($_POST['tecnostore_warehouse_url'] ?? ''));
-        update_option('tecnostore_dolibarr_url',  esc_url_raw($_POST['tecnostore_dolibarr_url']  ?? ''));
-        update_option('tecnostore_dolibarr_key',  sanitize_text_field($_POST['tecnostore_dolibarr_key'] ?? ''));
+        if (!empty($_POST['tecnostore_warehouse_jwt'])) {
+            update_option('tecnostore_warehouse_jwt', tecnostore_encrypt_secret(sanitize_text_field(wp_unslash($_POST['tecnostore_warehouse_jwt']))));
+	}
+
+	if (!empty($_POST['tecnostore_warehouse_url'])) {
+    	    update_option('tecnostore_warehouse_url', esc_url_raw(wp_unslash($_POST['tecnostore_warehouse_url'])));
+	}
+
+	if (!empty($_POST['tecnostore_dolibarr_url'])) {
+    	    update_option('tecnostore_dolibarr_url', esc_url_raw(wp_unslash($_POST['tecnostore_dolibarr_url'])));
+	}
+
+	if (!empty($_POST['tecnostore_dolibarr_key'])) {
+    	    update_option('tecnostore_dolibarr_key', tecnostore_encrypt_secret(sanitize_text_field(wp_unslash($_POST['tecnostore_dolibarr_key']))));
+	}
         $saved = true;
     }
 
-    $jwt           = get_option('tecnostore_warehouse_jwt', '');
+    $jwt           = tecnostore_get_secret_option('tecnostore_warehouse_jwt', '');
     $warehouse_url = get_option('tecnostore_warehouse_url', '');
     $dolibarr_url  = get_option('tecnostore_dolibarr_url',  '');
-    $dolibarr_key  = get_option('tecnostore_dolibarr_key',  '');
+    $dolibarr_key  = tecnostore_get_secret_option('tecnostore_dolibarr_key',  '');
     $wp_version    = get_bloginfo('version');
     $required      = '4.7.1';
     $compatible    = version_compare($wp_version, $required, '==');

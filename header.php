@@ -11,7 +11,7 @@
     <div class="header-top">
         <div class="container">
             <span class="header-top-text">Envío gratis en pedidos superiores a 49€</span>
-            <span class="header-top-text">Soporte técnico: soporte@tecnostore.local</span>
+            <span class="header-top-text">Soporte técnico: <?php echo esc_html(get_option('admin_email')); ?> </span>
         </div>
     </div>
     <div class="header-main">

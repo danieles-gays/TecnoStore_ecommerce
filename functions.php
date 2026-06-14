@@ -63,6 +63,7 @@ function tecnostore_enqueue() {
         'checkoutUrl'=> home_url('/checkout/'),
         'confirmUrl' => home_url('/pedido-completado/'),
         'restUrl'    => get_rest_url(null, 'tecnostore/v1/'),
+        'nonce'      => wp_create_nonce('wp_rest'),
     ]);
 }
 add_action('wp_enqueue_scripts', 'tecnostore_enqueue');
@@ -115,3 +116,73 @@ require_once get_template_directory() . '/inc/admin-settings.php';
 require_once get_template_directory() . '/inc/admin-orders.php';
 require_once get_template_directory() . '/inc/dolibarr-integration.php';
 require_once get_template_directory() . '/inc/endpoints.php';
+
+function tecnostore_security_headers() {
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self' data:; frame-ancestors 'self';");
+    header('X-Frame-Options: SAMEORIGIN');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
+
+    if (is_ssl()) {
+        header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    }
+}
+add_action('send_headers', 'tecnostore_security_headers');
+
+function tecnostore_secret_key() {
+    $material = defined('AUTH_KEY') ? AUTH_KEY : 'tecnostore-fallback-key';
+    $material .= defined('SECURE_AUTH_KEY') ? SECURE_AUTH_KEY : '';
+    return hash('sha256', $material, true);
+}
+
+function tecnostore_encrypt_secret($plain) {
+    if ($plain === '') {
+        return '';
+    }
+
+    if (strpos($plain, 'enc:') === 0) {
+        return $plain;
+    }
+
+    if (!function_exists('openssl_encrypt')) {
+        return $plain;
+    }
+
+    $iv = random_bytes(16);
+    $cipher = openssl_encrypt($plain, 'AES-256-CBC', tecnostore_secret_key(), OPENSSL_RAW_DATA, $iv);
+
+    if ($cipher === false) {
+        return '';
+    }
+
+    return 'enc:' . base64_encode($iv . $cipher);
+}
+
+function tecnostore_decrypt_secret($value) {
+    if (strpos($value, 'enc:') !== 0) {
+        return $value;
+    }
+
+    if (!function_exists('openssl_decrypt')) {
+        return '';
+    }
+
+    $raw = base64_decode(substr($value, 4), true);
+
+    if ($raw === false || strlen($raw) <= 16) {
+        return '';
+    }
+
+    $iv = substr($raw, 0, 16);
+    $cipher = substr($raw, 16);
+
+    $plain = openssl_decrypt($cipher, 'AES-256-CBC', tecnostore_secret_key(), OPENSSL_RAW_DATA, $iv);
+
+    return $plain === false ? '' : $plain;
+}
+
+function tecnostore_get_secret_option($name, $default = '') {
+    $value = get_option($name, $default);
+    return tecnostore_decrypt_secret($value);
+}
