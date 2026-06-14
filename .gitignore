@@ -1,0 +1,8 @@
+.env
+.env.*
+*.pem
+wp-config.php
+node_modules/
+vendor/
+.DS_Store
+opencode.json
